@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GST Filing Management System — Manage GSTR1, Form 3B, CMP-08, GSTR9, GSTR4 filings" />
+  <title>GST Manager</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ═══ Sidebar ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">📋</div>
+      <span class="sidebar-brand-text">GST Manager</span>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="sidebar-section">
+      <button class="sidebar-link active" data-page="page-dashboard">
+        <span class="sidebar-link-icon">📊</span> Dashboard
+      </button>
+    </div>
+
+    <!-- GSTR1 & Form 3B -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">GSTR1 & Form 3B</div>
+      <button class="sidebar-link" data-page="page-master-add">
+        <span class="sidebar-link-icon">📝</span> Add New Data
+      </button>
+      <button class="sidebar-link" data-page="page-arn-gstr1">
+        <span class="sidebar-link-icon">📄</span> Update GSTR1 ARN
+      </button>
+      <button class="sidebar-link" data-page="page-arn-form3b">
+        <span class="sidebar-link-icon">📄</span> Update Form 3B ARN
+      </button>
+      <button class="sidebar-link" data-page="page-master-search">
+        <span class="sidebar-link-icon">🔍</span> Search & Update
+      </button>
+    </div>
+
+    <!-- GSTR9 & 9C -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">GSTR9 & 9C</div>
+      <button class="sidebar-link" data-page="page-arn-gstr9">
+        <span class="sidebar-link-icon">📄</span> Update ARN
+      </button>
+    </div>
+
+    <!-- CMP-08 -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">CMP-08</div>
+      <button class="sidebar-link" data-page="page-cmp-add">
+        <span class="sidebar-link-icon">📝</span> Add New Data
+      </button>
+      <button class="sidebar-link" data-page="page-arn-cmp08">
+        <span class="sidebar-link-icon">📄</span> Update ARN
+      </button>
+      <button class="sidebar-link" data-page="page-cmp-search">
+        <span class="sidebar-link-icon">🔍</span> Search & Update
+      </button>
+    </div>
+
+    <!-- GSTR4 -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">GSTR4</div>
+      <button class="sidebar-link" data-page="page-arn-gstr4">
+        <span class="sidebar-link-icon">📄</span> Update ARN
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══ Toast Container ═══ -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ═══ Main Content ═══ -->
+  <main class="main">
+
+    <!-- ════════════════════════════════════════════════════════
+         DASHBOARD
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-dashboard" class="page-section active">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">GSTR1 & Form 3B Records</div>
+            <div class="stat-value" id="stat-gstr1">—</div>
+          </div>
+          <div class="stat-icon blue">📑</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">GSTR9 & 9C Records</div>
+            <div class="stat-value" id="stat-gstr9">—</div>
+          </div>
+          <div class="stat-icon orange">👥</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">CMP-08 Records</div>
+            <div class="stat-value" id="stat-cmp08">—</div>
+          </div>
+          <div class="stat-icon purple">📅</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">GSTR4 Records</div>
+            <div class="stat-value" id="stat-gstr4">—</div>
+          </div>
+          <div class="stat-icon green">✅</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Getting Started</h3>
+        <p>Welcome to the GST Manager application. This system helps you manage GST filing data including:</p>
+        <ul>
+          <li>• <strong>GSTR1 & Form 3B:</strong> Add new records, update ARN numbers, and manage filing data</li>
+          <li>• <strong>GSTR9 & 9C:</strong> Manage annual return filings</li>
+          <li>• <strong>CMP-08:</strong> Track quarterly composition scheme filings</li>
+          <li>• <strong>GSTR4:</strong> Handle annual composition returns</li>
+        </ul>
+      </div>
+
+      <div class="info-card config">
+        <h3>Configuration Required</h3>
+        <p>Before using this application, please configure your Supabase connection:</p>
+        <ul>
+          <li>1. Create a <span class="config-step">.env</span> file in the project root</li>
+          <li>2. Add your Supabase URL: <span class="config-step">SUPABASE_URL=your_url</span></li>
+          <li>3. Add your Supabase Anon Key: <span class="config-step">SUPABASE_KEY=your_key</span></li>
+        </ul>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         ADD NEW MASTER DATA (GSTR1 + GSTR9)
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-master-add" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Add New Data</h1>
+        <p class="page-subtitle">GSTR1 & Form 3B + GSTR9 & 9C — Add a new client record</p>
+      </div>
+
+      <div class="form-card" id="form-add-master">
+        <div class="form-card-header">
+          <div class="form-card-title">Client Information</div>
+          <div class="form-card-subtitle">All fields are required. Data will be added to both GSTR1/3B and GSTR9/9C tables.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="master-name">Name</label>
+            <input class="form-input" type="text" id="master-name" placeholder="Client name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="master-gst_no">GST No.</label>
+            <input class="form-input" type="text" id="master-gst_no" placeholder="e.g. 22AAAAA0000A1Z5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="master-id">ID</label>
+            <input class="form-input" type="text" id="master-id" placeholder="Login ID" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="master-password">Password</label>
+            <input class="form-input" type="text" id="master-password" placeholder="Login password" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="master-concern_person">Concern Person</label>
+            <input class="form-input" type="text" id="master-concern_person" placeholder="Contact person" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="master-contact_no">Contact No.</label>
+            <input class="form-input" type="text" id="master-contact_no" placeholder="Phone number" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="master-email_id">Email ID</label>
+            <input class="form-input" type="email" id="master-email_id" placeholder="email@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="master-periodicity">Periodicity</label>
+            <select class="form-select" id="master-periodicity">
+              <option value="">Select periodicity</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-label">Month Range</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="master-start_month">Start Month</label>
+            <input class="form-input" type="text" id="master-start_month" placeholder="e.g. April 2025" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="master-end_month">End Month</label>
+            <input class="form-input" type="text" id="master-end_month" placeholder="e.g. March 2026" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-add-master" onclick="addMasterData()">
+          <span class="spinner"></span>
+          <span class="btn-text">Add to Master File</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         SEARCH & UPDATE MASTER DATA
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-master-search" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Search & Update</h1>
+        <p class="page-subtitle">GSTR1 & Form 3B + GSTR9 & 9C — Find and modify client records</p>
+      </div>
+
+      <div class="form-card" id="form-update-master">
+        <div class="form-card-header">
+          <div class="form-card-title">Search Client</div>
+          <div class="form-card-subtitle">Enter GST No. to find client data, then edit and update.</div>
+        </div>
+
+        <div class="form-search-row">
+          <div class="form-group">
+            <label class="form-label" for="search-master-gst">GST No.</label>
+            <input class="form-input" type="text" id="search-master-gst" placeholder="Enter GST No. to search" />
+          </div>
+          <button class="btn btn-secondary" id="btn-search-master" onclick="searchMasterData()" style="margin-bottom: 16px;">
+            <span class="spinner"></span>
+            <span class="btn-text">Search</span>
+          </button>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-label">Client Details</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="update-master-name">Name</label>
+            <input class="form-input" type="text" id="update-master-name" placeholder="—" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-master-gst_no">GST No.</label>
+            <input class="form-input" type="text" id="update-master-gst_no" placeholder="—" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="update-master-id">ID</label>
+            <input class="form-input" type="text" id="update-master-id" placeholder="—" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-master-password">Password</label>
+            <input class="form-input" type="text" id="update-master-password" placeholder="—" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="update-master-concern_person">Concern Person</label>
+            <input class="form-input" type="text" id="update-master-concern_person" placeholder="—" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-master-contact_no">Contact No.</label>
+            <input class="form-input" type="text" id="update-master-contact_no" placeholder="—" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="update-master-email_id">Email ID</label>
+            <input class="form-input" type="email" id="update-master-email_id" placeholder="—" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-master-periodicity">Periodicity</label>
+            <select class="form-select" id="update-master-periodicity">
+              <option value="">—</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-success btn-full" id="btn-update-master" onclick="updateMasterData()">
+          <span class="spinner"></span>
+          <span class="btn-text">Update Master Data</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         ADD NEW CMP-08 DATA
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-cmp-add" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Add New Data</h1>
+        <p class="page-subtitle">CMP-08 & GSTR4 — Add a new composition scheme client</p>
+      </div>
+
+      <div class="form-card" id="form-add-cmp">
+        <div class="form-card-header">
+          <div class="form-card-title">Client Information</div>
+          <div class="form-card-subtitle">Data will be added to both CMP-08 and GSTR4 tables.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cmp-name">Name</label>
+            <input class="form-input" type="text" id="cmp-name" placeholder="Client name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cmp-gst_no">GST No.</label>
+            <input class="form-input" type="text" id="cmp-gst_no" placeholder="e.g. 22AAAAA0000A1Z5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cmp-id">ID</label>
+            <input class="form-input" type="text" id="cmp-id" placeholder="Login ID" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cmp-password">Password</label>
+            <input class="form-input" type="text" id="cmp-password" placeholder="Login password" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cmp-concern_person">Concern Person</label>
+            <input class="form-input" type="text" id="cmp-concern_person" placeholder="Contact person" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cmp-contact_no">Contact No.</label>
+            <input class="form-input" type="text" id="cmp-contact_no" placeholder="Phone number" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cmp-email_id">Email ID</label>
+            <input class="form-input" type="email" id="cmp-email_id" placeholder="email@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cmp-periodicity">Periodicity</label>
+            <select class="form-select" id="cmp-periodicity">
+              <option value="">Select periodicity</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly" selected>Quarterly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-label">Quarter Range</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cmp-start_quarter">Start Quarter</label>
+            <select class="form-select" id="cmp-start_quarter">
+              <option value="">Select quarter</option>
+              <option value="April to June 2024">April to June 2024</option>
+              <option value="July to September 2024">July to September 2024</option>
+              <option value="October to December 2024">October to December 2024</option>
+              <option value="January to March 2025">January to March 2025</option>
+              <option value="April to June 2025">April to June 2025</option>
+              <option value="July to September 2025">July to September 2025</option>
+              <option value="October to December 2025">October to December 2025</option>
+              <option value="January to March 2026">January to March 2026</option>
+              <option value="April to June 2026">April to June 2026</option>
+              <option value="July to September 2026">July to September 2026</option>
+              <option value="October to December 2026">October to December 2026</option>
+              <option value="January to March 2027">January to March 2027</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cmp-end_quarter">End Quarter</label>
+            <select class="form-select" id="cmp-end_quarter">
+              <option value="">Select quarter</option>
+              <option value="April to June 2024">April to June 2024</option>
+              <option value="July to September 2024">July to September 2024</option>
+              <option value="October to December 2024">October to December 2024</option>
+              <option value="January to March 2025">January to March 2025</option>
+              <option value="April to June 2025">April to June 2025</option>
+              <option value="July to September 2025">July to September 2025</option>
+              <option value="October to December 2025">October to December 2025</option>
+              <option value="January to March 2026">January to March 2026</option>
+              <option value="April to June 2026">April to June 2026</option>
+              <option value="July to September 2026">July to September 2026</option>
+              <option value="October to December 2026">October to December 2026</option>
+              <option value="January to March 2027">January to March 2027</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-add-cmp" onclick="addCmp08Data()">
+          <span class="spinner"></span>
+          <span class="btn-text">Add to CMP-08 & GSTR4</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         SEARCH & UPDATE CMP-08 DATA
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-cmp-search" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Search & Update</h1>
+        <p class="page-subtitle">CMP-08 & GSTR4 — Find and modify composition scheme records</p>
+      </div>
+
+      <div class="form-card" id="form-update-cmp">
+        <div class="form-card-header">
+          <div class="form-card-title">Search Client</div>
+          <div class="form-card-subtitle">Enter GST No. to find client data, then edit and update.</div>
+        </div>
+
+        <div class="form-search-row">
+          <div class="form-group">
+            <label class="form-label" for="search-cmp-gst">GST No.</label>
+            <input class="form-input" type="text" id="search-cmp-gst" placeholder="Enter GST No. to search" />
+          </div>
+          <button class="btn btn-secondary" id="btn-search-cmp" onclick="searchCmp08Data()" style="margin-bottom: 16px;">
+            <span class="spinner"></span>
+            <span class="btn-text">Search</span>
+          </button>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-label">Client Details</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="update-cmp-name">Name</label>
+            <input class="form-input" type="text" id="update-cmp-name" placeholder="—" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-cmp-gst_no">GST No.</label>
+            <input class="form-input" type="text" id="update-cmp-gst_no" placeholder="—" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="update-cmp-id">ID</label>
+            <input class="form-input" type="text" id="update-cmp-id" placeholder="—" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-cmp-password">Password</label>
+            <input class="form-input" type="text" id="update-cmp-password" placeholder="—" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="update-cmp-concern_person">Concern Person</label>
+            <input class="form-input" type="text" id="update-cmp-concern_person" placeholder="—" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-cmp-contact_no">Contact No.</label>
+            <input class="form-input" type="text" id="update-cmp-contact_no" placeholder="—" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="update-cmp-email_id">Email ID</label>
+            <input class="form-input" type="email" id="update-cmp-email_id" placeholder="—" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-cmp-periodicity">Periodicity</label>
+            <select class="form-select" id="update-cmp-periodicity">
+              <option value="">—</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-success btn-full" id="btn-update-cmp" onclick="updateCmp08Data()">
+          <span class="spinner"></span>
+          <span class="btn-text">Update CMP-08 Data</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         GSTR1 ARN
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-arn-gstr1" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Update GSTR1 ARN</h1>
+        <p class="page-subtitle">Record the GSTR1 ARN number and filing date for a specific GST + Month</p>
+      </div>
+
+      <div class="form-card" id="form-arn-gstr1">
+        <div class="form-card-header">
+          <div class="form-card-title">GSTR1 ARN Details</div>
+          <div class="form-card-subtitle">Enter GST No. and month to update the GSTR1 filing information.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr1-gst">GST No.</label>
+            <input class="form-input" type="text" id="arn-gstr1-gst" placeholder="Enter GST No." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr1-month">Month</label>
+            <input class="form-input" type="text" id="arn-gstr1-month" placeholder="e.g. April 2025" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr1-arn">GSTR1 ARN No.</label>
+            <input class="form-input" type="text" id="arn-gstr1-arn" placeholder="15-char alphanumeric" />
+            <div class="form-hint">Exceptions: Filed by client, The client has exited, GST No. Cancelled, NA</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr1-date">Filing Date</label>
+            <input class="form-input" type="date" id="arn-gstr1-date" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-arn-gstr1" onclick="submitGstr1Arn()">
+          <span class="spinner"></span>
+          <span class="btn-text">Save GSTR1 ARN</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         FORM 3B ARN
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-arn-form3b" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Update Form 3B ARN</h1>
+        <p class="page-subtitle">Record the Form 3B ARN number and filing date for a specific GST + Month</p>
+      </div>
+
+      <div class="form-card" id="form-arn-form3b">
+        <div class="form-card-header">
+          <div class="form-card-title">Form 3B ARN Details</div>
+          <div class="form-card-subtitle">Enter GST No. and month to update the Form 3B filing information.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-form3b-gst">GST No.</label>
+            <input class="form-input" type="text" id="arn-form3b-gst" placeholder="Enter GST No." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-form3b-month">Month</label>
+            <input class="form-input" type="text" id="arn-form3b-month" placeholder="e.g. April 2025" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-form3b-arn">Form 3B ARN No.</label>
+            <input class="form-input" type="text" id="arn-form3b-arn" placeholder="15-char alphanumeric" />
+            <div class="form-hint">Exceptions: Credit, Challan saved, Nil, Filed by client, The client has exited, GST No. Cancelled, NA</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-form3b-date">Filing Date</label>
+            <input class="form-input" type="date" id="arn-form3b-date" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-arn-form3b" onclick="submitForm3bArn()">
+          <span class="spinner"></span>
+          <span class="btn-text">Save Form 3B ARN</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         CMP-08 ARN
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-arn-cmp08" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Update CMP-08 ARN</h1>
+        <p class="page-subtitle">Record the CMP-08 ARN number and filing date for a specific GST + Quarter</p>
+      </div>
+
+      <div class="form-card" id="form-arn-cmp08">
+        <div class="form-card-header">
+          <div class="form-card-title">CMP-08 ARN Details</div>
+          <div class="form-card-subtitle">Enter GST No. and quarter to update the CMP-08 filing information.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-cmp08-gst">GST No.</label>
+            <input class="form-input" type="text" id="arn-cmp08-gst" placeholder="Enter GST No." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-cmp08-quarter">Quarter</label>
+            <select class="form-select" id="arn-cmp08-quarter">
+              <option value="">Select quarter</option>
+              <option value="April to June 2024">April to June 2024</option>
+              <option value="July to September 2024">July to September 2024</option>
+              <option value="October to December 2024">October to December 2024</option>
+              <option value="January to March 2025">January to March 2025</option>
+              <option value="April to June 2025">April to June 2025</option>
+              <option value="July to September 2025">July to September 2025</option>
+              <option value="October to December 2025">October to December 2025</option>
+              <option value="January to March 2026">January to March 2026</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-cmp08-arn">CMP-08 ARN No.</label>
+            <input class="form-input" type="text" id="arn-cmp08-arn" placeholder="15-char alphanumeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-cmp08-date">Filing Date</label>
+            <input class="form-input" type="date" id="arn-cmp08-date" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-arn-cmp08" onclick="submitCmp08Arn()">
+          <span class="spinner"></span>
+          <span class="btn-text">Save CMP-08 ARN</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         GSTR9 & 9C ARN
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-arn-gstr9" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Update GSTR9 & 9C ARN</h1>
+        <p class="page-subtitle">Record annual return filing details for a specific GST No.</p>
+      </div>
+
+      <div class="form-card" id="form-arn-gstr9">
+        <div class="form-card-header">
+          <div class="form-card-title">GSTR9 & 9C Filing Details</div>
+          <div class="form-card-subtitle">You can update GSTR-9 and/or GSTR-9C independently.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="arn-gstr9-gst">GST No.</label>
+          <input class="form-input" type="text" id="arn-gstr9-gst" placeholder="Enter GST No." style="max-width: 340px;" />
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-label">GSTR-9</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr9-arn">GSTR9 ARN No.</label>
+            <input class="form-input" type="text" id="arn-gstr9-arn" placeholder="ARN or exception" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr9-date">GSTR9 Filing Date</label>
+            <input class="form-input" type="date" id="arn-gstr9-date" />
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-label">GSTR-9C</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr9c-arn">GSTR9C ARN No.</label>
+            <input class="form-input" type="text" id="arn-gstr9c-arn" placeholder="ARN or exception" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr9c-date">GSTR9C Filing Date</label>
+            <input class="form-input" type="date" id="arn-gstr9c-date" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-arn-gstr9" onclick="submitGstr9Arn()">
+          <span class="spinner"></span>
+          <span class="btn-text">Save GSTR9 & 9C ARN</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ════════════════════════════════════════════════════════
+         GSTR4 ARN
+         ════════════════════════════════════════════════════════ -->
+    <div id="page-arn-gstr4" class="page-section">
+      <div class="page-header">
+        <h1 class="page-title">Update GSTR4 ARN</h1>
+        <p class="page-subtitle">Record the GSTR4 ARN number and filing date for a specific GST No.</p>
+      </div>
+
+      <div class="form-card" id="form-arn-gstr4">
+        <div class="form-card-header">
+          <div class="form-card-title">GSTR4 ARN Details</div>
+          <div class="form-card-subtitle">Enter GST No. to update the GSTR4 filing information.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr4-gst">GST No.</label>
+            <input class="form-input" type="text" id="arn-gstr4-gst" placeholder="Enter GST No." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="arn-gstr4-arn">GSTR4 ARN No.</label>
+            <input class="form-input" type="text" id="arn-gstr4-arn" placeholder="15-char alphanumeric" />
+          </div>
+        </div>
+        <div class="form-group" style="max-width: 340px;">
+          <label class="form-label" for="arn-gstr4-date">Filing Date</label>
+          <input class="form-input" type="date" id="arn-gstr4-date" />
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btn-arn-gstr4" onclick="submitGstr4Arn()">
+          <span class="spinner"></span>
+          <span class="btn-text">Save GSTR4 ARN</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
